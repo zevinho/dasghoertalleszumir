@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="gsw-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das ghört alles zu mir</title>
+<meta name="description" content="Es Lied zum Lose und Mitsinge.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ff6f4e">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light;--ink:#14213d;--coral:#ff6f4e;--rust:#ec5236;--sun:#ffd447;--shade:#c3d6f3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--ink);color:var(--ink);font:600 18px/1.5 Archivo,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1160px;margin-inline:auto;padding-inline:max(5vw,20px)}
+header{background:var(--coral);min-height:min(100svh,900px);display:flex;flex-direction:column;justify-content:space-between;gap:24px;overflow:hidden}
+header .wrap{width:100%;padding-top:clamp(28px,5vw,64px);position:relative;z-index:1}
+h1{margin:0;font-size:clamp(46px,9.2vw,116px);line-height:.95;letter-spacing:-.03em;font-weight:900;font-stretch:125%}
+.player{display:flex;align-items:center;gap:20px;margin-top:clamp(24px,3.5vw,40px);max-width:640px}
+.play{flex:none;width:84px;height:84px;border:0;border-radius:50%;background:var(--ink);color:var(--sun);display:grid;place-items:center;cursor:pointer;transition:transform .15s}
+.play:hover{transform:scale(1.06)}
+.play svg{width:38px;height:38px;fill:currentColor}
+.play .pause,.on .play .start{display:none}.on .play .pause{display:block}
+:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.bar{flex:1}
+.time{display:flex;justify-content:space-between;font-size:16px;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer;--p:0%}
+input::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--ink) var(--p),#fff var(--p))}
+input::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--ink) var(--p),#fff var(--p))}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-8px;border-radius:50%;background:var(--sun);border:4px solid var(--ink)}
+input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--sun);border:4px solid var(--ink)}
+.msg{margin:16px 0 0;padding:14px 18px;background:#fff;max-width:640px}
+#hill{display:block;width:100%;overflow:visible;cursor:pointer;touch-action:pan-y}
+main{background:#fff;padding-block:clamp(40px,6vw,80px)}
+h2{margin:0 0 28px;font-size:clamp(30px,4vw,44px);line-height:1.05;font-weight:900;font-stretch:125%;letter-spacing:-.02em}
+.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(32px,6vw,80px)}
+.text p{margin:0 0 24px}
+.text .ref{background:var(--sun);padding:16px 18px;font-weight:800}
+figure{margin:0;max-width:260px}
+figure img{display:block;width:100%;height:auto}
+footer{height:28px}
+#jump{transform-box:fill-box;transform-origin:50% 50%}
+.salto #jump{animation:salto 1s cubic-bezier(.35,0,.4,1)}
+@keyframes salto{0%{transform:none}50%{transform:translateY(-120px) rotate(-180deg)}100%{transform:rotate(-360deg)}}
+@media(max-width:860px){.text{grid-template-columns:minmax(0,1fr)}figure{max-width:420px;margin-top:16px}}
+@media(max-width:560px){h1{font-size:14.6vw}.text{font-size:min(3.95vw,18px)}.text .ref{font-size:min(3.75vw,17px);padding:14px 12px}header{min-height:min(100svh,760px)}.play{width:72px;height:72px}.player{gap:16px}}
+@media(prefers-reduced-motion:reduce){.salto #jump{animation:none}.play{transition:none}}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="wrap">
+    <h1>Das ghört<br>alles<br>zu mir</h1>
+    <div class="player">
+      <button class="play" id="play" type="button" aria-label="Lied abspiele">
+        <svg class="start" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.500a1 1 0 0 0 0-1.800l-14-8.500A1 1 0 0 0 6 3.500z"/></svg>
+        <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>
+      </button>
+      <div class="bar">
+        <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Stell im Lied">
+        <div class="time"><span id="now">0:00</span><span id="end">–:––</span></div>
+      </div>
+    </div>
+    <p class="msg" id="msg" role="status" hidden></p>
+  </div>
+  <svg id="hill" aria-hidden="true">
+    <circle id="sun" fill="#ffd447"/>
+    <path id="far" fill="#ec5236"/>
+    <g id="berg">
+      <path d="M880 385 815 500 770 540 700 690 640 770 590 850 480 1000H1200L1125 922 1080 800 1030 720 1000 600 940 510Z" fill="#fff"/>
+      <path d="M880 385 940 510 1000 600 1030 720 1080 800 1125 922 1200 1000H850L885 800 850 700 905 600 862 500Z" fill="#9fbdeb"/>
+      <path d="M770 540 790 620 745 700 765 790 700 860 640 770 700 690Z" fill="#dce8fa"/>
+    </g>
+    <path id="snow" fill="#fff"/>
+    <g id="trees" fill="#14213d"></g>
+    <path id="track" fill="none" stroke="#c3d6f3" stroke-width="7" stroke-linecap="round"/>
+    <path id="done" fill="none" stroke="#14213d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="sheep">
+      <g stroke="#14213d" stroke-width="17" stroke-linecap="round"><path d="M-48 40-50 92M-18 48-16 96M34 48V96M62 38 66 92"/></g>
+      <path d="M-82 18C-112 0-104-38-72-42-70-74-30-84-10-66 10-88 50-82 58-56 92-58 108-22 88 0 104 28 78 56 50 48 34 70 4 70-10 54-30 72-64 62-66 44-84 46-94 32-82 18Z" fill="#fff3dc"/>
+      <path d="M-82 18C-60 34-20 22 0 30 30 40 70 26 88 0 104 28 78 56 50 48 34 70 4 70-10 54-30 72-64 62-66 44-84 46-94 32-82 18Z" fill="#ecd3ae"/>
+      <g transform="translate(-84 -40) scale(-1 1) rotate(-14)">
+        <path d="M-34-14C-62-26-72-6-60 4-48 10-36 4-28-2Z" fill="#14213d"/>
+        <path d="M-34-30C-10-46 26-36 48-8 62 10 54 32 30 32 0 34-30 24-38 0Z" fill="#14213d"/>
+        <path d="M-40-18C-46-46-14-58 2-44 16-46 22-34 14-28-2-30-18-26-26-12Z" fill="#fff3dc"/>
+        <path d="M-32 8-8-14" stroke="#ff6f4e" stroke-width="11"/>
+        <path d="M-12-22C6-32 30-22 38-8 40 4 28 12 16 8 0 6-14-6-12-22Z" fill="#ffd447"/>
+        <path d="M0-18C10-21 20-16 25-9" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>
+      </g>
+    </g>
+    <g id="girl"><g id="jump"><g transform="translate(0 -100) rotate(7.4)">
+      <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M-92-24-168 34M98-72 172-10" stroke="#14213d" stroke-width="6"/>
+        <path d="M-6-50-52-62-92-24" stroke="#c3d6f3" stroke-width="25"/>
+        <path d="M-140 128 108 96C128 92 140 82 146 68" stroke="#ffd447" stroke-width="13"/>
+        <path d="M-24 18 30 52-14 100" stroke="#0b142b" stroke-width="40"/>
+        <path d="M-124 108 122 76C142 72 154 62 160 48" stroke="#ec5236" stroke-width="13"/>
+        <path d="M-20 14 52 32 14 84" stroke="#14213d" stroke-width="42"/>
+        <path d="M-18 8 8-56" stroke="#14213d" stroke-width="70"/>
+        <path d="M-18 8 8-56" stroke="#fff" stroke-width="62"/>
+        <path d="M-44-6 10 14" stroke="#ffd447" stroke-width="12"/>
+        <path d="M8-52 60-32 98-72" stroke="#c3d6f3" stroke-width="26"/>
+        <path d="M4-112C-34-128-52-104-84-128-100-140-110-138-122-152" stroke="#ffe9a8" stroke-width="24"/>
+      </g>
+      <g fill="#ffd447"><circle cx="-92" cy="-24" r="16"/><circle cx="98" cy="-72" r="16"/></g>
+      <circle cx="-104" cy="-138" r="13" fill="#14213d"/>
+      <circle cx="26" cy="-112" r="35" fill="#ffd0a8"/>
+      <path d="M-12-98C-22-142 4-160 34-156 58-152 68-134 64-122L8-122 2-92Z" fill="#14213d"/>
+      <path d="M12-128H64C70-118 66-104 56-102H24C12-106 8-118 12-128Z" fill="#ffd447"/>
+      <path d="M28-120H52" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+      <path d="M36-90C42-84 50-86 54-92" stroke="#14213d" stroke-width="5" stroke-linecap="round" fill="none"/>
+    </g></g></g>
+  </svg>
+</header>
+
+<main>
+  <div class="wrap">
+    <section>
+      <h2>Zum Mitsinge</h2>
+      <div class="text"><div>
+        <p>Under de Decki, s Liecht isch scho us,<br>i bi tüüf im Buech und chum nüme drus us.<br>«Nu no ei Siite», das säg i scho lang,<br>i bi mit de Heldin im gheime Gang.</p>
+        <p>Mol bi i lislig, mol bi i wild,<br>und jede Tag git’s vo mir es neus Bild.</p>
+        <p class="ref">Das ghört alles zu mir, das bi alles i,<br>s Buech und de Salto, de Schnee und d Schii,<br>de Stift, s Papier und mis Lieblingstier,<br>oh-oh, das ghört alles zu mir!</p>
+        <p>Aalauf, Absprung, d Welt stoht uf em Chopf,<br>s Herz schloot en Salto bis ue in Zopf.<br>Samschtig am Lift, de erscht Schwung isch mine,<br>i zieh mini Spur i de Neuschnee ine.</p>
+        </div><div>
+        <p>Es wiisses Blatt und en schwarze Stift,<br>i zeichne en Drache, wo Stärne trifft.<br>Und dusse bi de Schoof, do chum i zur Rueh,<br>eis lueget mi aa und sait gar nüt dezue.</p>
+        <p>En Chopf voll Idee und es Herz, wo schloot,<br>für öppis Neus isch’s bi mir nie z spoot.<br>Wer weiss, was morn no alles chunnt,<br>mini Wält isch wild und luut und bunt!</p>
+        <p class="ref">Oh-oh, das ghört alles zu mir!</p>
+        <figure><img src="cover.jpg" width="1200" height="1200" alt="CD-Cover: Us eme offene Buech wachst en Schneeberg, es Mädchen uf Schii macht en Salto und es Schoof mit Schiibrülle lueget zue."></figure>
+        </div></div>
+    </section>
+  </div>
+</main>
+<footer></footer>
+
+<audio id="song" src="song.mp3" preload="metadata"></audio>
+
+<script>
+{
+const $=id=>document.getElementById(id),song=$('song'),top_=$('top'),seek=$('seek'),hill=$('hill');
+let W=0,H=0,drag=false;
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const X=t=>W*(.07+.86*t),Y=t=>H*(.46+.3*t+.055*Math.sin(t*10));
+const line=(a,b)=>{let d='';for(let i=0;i<=90;i++){const t=a+(b-a)*i/90;d+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(t).toFixed(1)}return d};
+const part=()=>drag?seek.value/1000:song.duration?song.currentTime/song.duration:0;
+
+function scene(){
+  W=hill.clientWidth;H=Math.max(310,Math.min(400,W*.31));
+  hill.setAttribute('viewBox',`0 0 ${W} ${H}`);hill.style.height=H+'px';
+  const m=H/680,bx=W*.73;
+  $('berg').setAttribute('transform',`translate(${bx-880*m} ${H*.86-1000*m}) scale(${m})`);
+  $('sun').setAttribute('cx',bx);$('sun').setAttribute('cy',H*.2);$('sun').setAttribute('r',H*.36);
+  $('far').setAttribute('d',`M0 ${H*.36}L${W*.1} ${H*.16} ${W*.19} ${H*.34} ${W*.32} ${H*.1} ${W*.46} ${H*.44} ${W*.6} ${H*.3} ${W*.88} ${H*.42} ${W*.96} ${H*.22} ${W} ${H*.3}V${H}H0Z`);
+  $('snow').setAttribute('d',line(-.1,1.1)+`L${W+20} ${H+2}H-20Z`);
+  $('track').setAttribute('d',line(0,1));
+  $('trees').innerHTML=[[.2,.9],[.25,.65],[.52,.75],[.56,1]].map(([t,k])=>{const h=H*.2*k;return `<path transform="translate(${X(t)} ${Y(t)+H*.17})" d="M${-h*.32} 0 0 ${-h*.75} ${h*.32} 0ZM${-h*.24} ${-h*.38} 0 ${-h} ${h*.24} ${-h*.38}Z"/>`}).join('');
+  const k=H/900;
+  $('sheep').setAttribute('transform',`translate(${X(.9)} ${H*.97-96*k}) scale(${k})`);
+  draw();
+}
+function draw(){
+  const t=part(),a=Math.atan2(Y(t+.01)-Y(t-.01),X(t+.01)-X(t-.01))*180/Math.PI;
+  $('done').setAttribute('d',t>0?line(0,t):'');
+  $('girl').setAttribute('transform',`translate(${X(t)} ${Y(t)-2}) rotate(${a}) scale(${H/720})`);
+  if(!drag)seek.value=Math.round(t*1000);
+  seek.style.setProperty('--p',t*100+'%');
+  const s=t*(song.duration||0);
+  $('now').textContent=fmt(s);
+  seek.setAttribute('aria-valuetext',fmt(s));
+}
+function loop(){draw();if(!song.paused)requestAnimationFrame(loop)}
+function missing(){$('msg').hidden=false;$('msg').textContent='S Lied fehlt no: Leg d Datei «song.mp3» i de gliich Ordner wie «index.html».'}
+function salto(){top_.classList.remove('salto');void hill.getBoundingClientRect();top_.classList.add('salto')}
+function toggle(){
+  if(!song.paused)return song.pause();
+  song.play().catch(e=>{if(e.name==='NotSupportedError')missing()});
+}
+function go(t){if(song.duration){song.currentTime=Math.max(0,Math.min(.999,t))*song.duration;draw()}}
+
+$('play').onclick=toggle;
+song.onplay=()=>{top_.classList.add('on');$('play').setAttribute('aria-label','Pause');salto();loop()};
+song.onpause=()=>{top_.classList.remove('on');$('play').setAttribute('aria-label','Lied abspiele');draw()};
+song.onseeked=draw;
+song.onended=()=>{song.currentTime=0};
+const ready=()=>{if(isFinite(song.duration)){$('end').textContent=fmt(song.duration);draw()}};
+song.onloadedmetadata=song.ondurationchange=ready;
+song.onerror=missing;if(song.error)missing();ready();
+seek.oninput=()=>{drag=true;draw()};
+seek.onchange=()=>{drag=false;go(seek.value/1000)};
+hill.onclick=e=>{const r=hill.getBoundingClientRect();if($('girl').contains(e.target))salto();else go(((e.clientX-r.left)/r.width-.07)/.86)};
+$('jump').addEventListener('animationend',()=>top_.classList.remove('salto'));
+if('mediaSession' in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Das ghört alles zu mir',artwork:[{src:'cover.jpg',sizes:'1200x1200',type:'image/jpeg'}]});
+const ro=new ResizeObserver(()=>{if(hill.clientWidth!==W)scene()});ro.observe(hill);
+scene();
+}
+</script>
+</body>
+</html>
